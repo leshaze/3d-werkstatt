@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Druckkatalog – Winterdorf, Kugeln & Ostern</title>
+<style>
+:root{--bg:#f6f2ec;--card:#fffdf9;--ink:#2b2621;--muted:#7a6f64;--line:#e4dccf;--accent:#8e2f2f;--accent-soft:#f3e4df;--ok:#3d6b4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:40px 20px 18px;max-width:1180px;margin:0 auto}
+h1{font:500 clamp(28px,5vw,40px)/1.15 Georgia,"Times New Roman",serif;margin:0 0 6px}
+header p{margin:0;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:6px 20px 0;max-width:1180px;margin:0 auto}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 140px}
+h2{font:500 22px Georgia,serif;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s,border-color .15s}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;background:#eee8df;display:block;cursor:pointer}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.name{font-weight:600;font-size:17px}
+.meta{color:var(--muted);font-size:13.5px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#efe9df;color:#5c5248}
+.tag.warn{background:#f6e6cf;color:#7a4b12}
+.tag.good{background:#e3eee6;color:#2f5a3e}
+.files{font-size:13px;display:flex;flex-direction:column;gap:2px}
+.files a{color:var(--accent);text-decoration:none;word-break:break-all}
+.row{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:8px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{width:36px;height:36px;border:0;background:#f1ebe2;font-size:20px;cursor:pointer;color:var(--ink)}
+.qty span{min-width:34px;text-align:center;font-weight:600}
+select{flex:1;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 8px;font-size:14px;color:var(--ink);min-width:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(43,38,33,.96);color:#fff;padding:12px 20px;display:flex;justify-content:center}
+.bar .in{max-width:1180px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar b{font-weight:600}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer;background:var(--accent);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+#auftrag{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:34px}
+#auftrag textarea{width:100%;min-height:340px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fcfaf6;color:var(--ink);resize:vertical}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
+.fields input{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:14px;width:100%}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.hint{color:var(--muted);font-size:13px}
+.ok{color:var(--ok);font-size:14px}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(92vw,720px)}
+dialog img{width:100%;display:block}
+@media (max-width:560px){.fields{grid-template-columns:1fr}main{padding:12px 12px 120px}.grid{grid-template-columns:1fr 1fr;gap:10px}.body{padding:10px}.name{font-size:15px}.meta{font-size:12.5px}.files{font-size:12px}.row{flex-wrap:wrap}.row select{flex-basis:100%}.qty{width:100%;justify-content:space-between}.qty button{width:44px}.bar{padding:10px 12px}.bar .in{font-size:14px}.bar .btn{padding:8px 12px;font-size:14px;white-space:nowrap}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Druckkatalog</h1>
+  <p>Winterdorf im Keramik-Look, Weihnachtskugeln und Japandi-Ostern. Modelle auswählen, Anzahl und Farbe festlegen, unten den Druckauftrag kopieren.</p>
+</header>
+<nav class="filters" id="filters"></nav>
+<main>
+  <div id="katalog"></div>
+  <section id="auftrag">
+    <h2 style="margin-top:0">Druckauftrag</h2>
+    <div class="fields">
+      <input id="titel" placeholder="Auftrag / für wen (optional)">
+      <input id="notiz" placeholder="Notiz, z. B. bis Freitag (optional)">
+    </div>
+    <textarea id="text" readonly></textarea>
+    <div class="actions">
+      <button class="btn" id="kopieren">Druckauftrag kopieren</button>
+      <button class="btn ghost" id="leeren">Auswahl leeren</button>
+      <span id="status" class="hint">Noch nichts ausgewählt.</span>
+    </div>
+  </section>
+</main>
+<div class="bar"><div class="in"><span id="summe">Keine Modelle ausgewählt</span><button class="btn" onclick="document.getElementById('auftrag').scrollIntoView({behavior:'smooth'})">Zum Auftrag</button></div></div>
+<dialog id="gross"><img alt=""></dialog>
+
+<script>
+const S = {
+  haus:  "0,2 mm · 3 Wände · keine Stützen · Brim 5 mm (Nur äußerer Rand) · Nahtlücke 0 %, Schalnaht an",
+  deko:  "0,2 mm · 3 Wände · keine Stützen · Brim 5 mm",
+  platte:"0,2 mm · 2 Wände · 15 % Füllung · keine Stützen · kein Brim (Mausohren, falls Ecken sich heben)",
+  kugel: "0,12–0,16 mm · 3 Wände · Stützen: Baum, nur auf der Druckplatte (nur innen) · Brim",
+  ostern:"0,2 mm · 3 Wände · keine Stützen · Brim 5 mm"
+};
+const K = [
+  {id:"haeuser", name:"Winterdorf – Häuser"},
+  {id:"deko", name:"Winterdorf – Deko"},
+  {id:"platten", name:"Bodenplatten"},
+  {id:"kugeln", name:"Weihnachtskugeln"},
+  {id:"ostern", name:"Ostern – Japandi"}
+];
+const M = [
+  {id:"f1",k:"haeuser",n:"F1 Häuschen",m:"51 × 49 × 60 mm",g:35,s:"haus",t:["LED-Teelicht"],f:["Winterdorf_Haeuser/F1_Cottage_Haeuschen.stl"]},
+  {id:"f2",k:"haeuser",n:"F2 Hohes Haus",m:"50 × 50 × 87 mm",g:45,s:"haus",t:["LED-Teelicht"],f:["Winterdorf_Haeuser/F2_Tall_House_Hohes_Haus.stl"]},
+  {id:"f3",k:"haeuser",n:"F3 Kirche",m:"53 × 55 × 103 mm",g:45,s:"haus",t:["LED-Teelicht"],f:["Winterdorf_Haeuser/F3_Church_Kirche.stl"]},
+  {id:"f4",k:"haeuser",n:"F4 Kleines Haus",m:"49 × 50 × 64 mm",g:35,s:"haus",t:["LED-Teelicht"],f:["Winterdorf_Haeuser/F4_Small_House_Kleines_Haus.stl"]},
+  {id:"f5",k:"haeuser",n:"F5 Scheune",m:"59 × 50 × 62 mm",g:40,s:"haus",t:["LED-Teelicht"],f:["Winterdorf_Haeuser/F5_Barn_Scheune.stl"]},
+  {id:"f6",k:"haeuser",n:"F6 Leuchtturm",m:"53 × 53 × 101 mm",g:30,s:"haus",t:["LED-Teelicht"],f:["Winterdorf_Haeuser/F6_Lighthouse_Leuchtturm.stl"]},
+  {id:"f7",k:"haeuser",n:"F7 Gasthaus",m:"61 × 58 × 79 mm",g:50,s:"haus",t:["LED-Teelicht"],f:["Winterdorf_Haeuser/F7_Inn_Gasthaus.stl"]},
+  {id:"f8",k:"haeuser",n:"F8 Bäckerei",m:"51 × 57 × 75 mm",g:40,s:"haus",t:["LED-Teelicht"],f:["Winterdorf_Haeuser/F8_Bakery_Baeckerei.stl"]},
+  {id:"brunnen",k:"deko",n:"Marktbrunnen",m:"46 × 46 × 41 mm",g:15,s:"deko",t:[],f:["Winterdorf_Deko/Fountain_Brunnen.stl"]},
+  {id:"laterne",k:"deko",n:"Straßenlaterne",m:"23 × 24 × 76 mm",g:5,s:"deko",t:[],f:["Winterdorf_Deko/Street_Lamp_Laterne.stl"]},
+  {id:"tanne_gross",k:"deko",n:"Tanne groß",m:"59 × 59 × 79 mm",g:20,s:"deko",t:["hohl"],f:["Winterdorf_Deko/Fir_Tree_large_Tanne_gross.stl"]},
+  {id:"tanne_klein",k:"deko",n:"Tanne klein",m:"47 × 43 × 57 mm",g:10,s:"deko",t:["hohl"],f:["Winterdorf_Deko/Fir_Tree_small_Tanne_klein.stl"]},
+  {id:"platte_quadrat",k:"platten",n:"Bodenplatte quadratisch",m:"250 × 250 mm",g:140,s:"platte",t:["füllt die Druckplatte"],f:["Bodenplatten/Base_Plate_Square_250mm_Bodenplatte_Quadrat.stl"]},
+  {id:"fb_anfang",k:"platten",n:"Fensterbank – Anfang",m:"240 × 130 mm",g:70,s:"platte",t:["steckbar"],f:["Bodenplatten/Windowsill_Start_Fensterbank_Anfang.stl"]},
+  {id:"fb_mitte",k:"platten",n:"Fensterbank – Mitte",m:"240 × 130 mm",g:70,s:"platte",t:["steckbar","beliebig oft"],f:["Bodenplatten/Windowsill_Middle_Fensterbank_Mitte.stl"]},
+  {id:"fb_ende",k:"platten",n:"Fensterbank – Ende",m:"240 × 130 mm",g:70,s:"platte",t:["steckbar"],f:["Bodenplatten/Windowsill_End_Fensterbank_Ende.stl"]},
+  {id:"kugel_filigran",k:"kugeln",n:"Filigran-Kugel",m:"Ø 70 mm · 3 Teile",g:25,s:"kugel",t:["Stützen innen","Mesh"],f:["Weihnachtskugeln/Kugel_Filigran_Halbkugel_oben.stl","Weihnachtskugeln/Kugel_Filigran_Halbkugel_unten.stl","Weihnachtskugeln/Kugel_Filigran_Steckring.stl"]},
+  {id:"kugel_facetten",k:"kugeln",n:"Facetten-Kugel",m:"Ø 70 mm · 3 Teile",g:35,s:"kugel",t:["Stützen innen","Silk-PLA"],f:["Weihnachtskugeln/Kugel_Facetten_Halbkugel_oben.stl","Weihnachtskugeln/Kugel_Facetten_Halbkugel_unten.stl","Weihnachtskugeln/Kugel_Facetten_Steckring.stl"]},
+  {id:"hase",k:"ostern",n:"Japandi-Hase",m:"54 × 50 × 94 mm",g:25,s:"ostern",t:["LED-Teelicht"],f:["Ostern_Japandi/Japandi_Hase.stl"]},
+  {id:"hase_knick",k:"ostern",n:"Japandi-Hase Knickohr",m:"54 × 50 × 94 mm",g:25,s:"ostern",t:["LED-Teelicht"],f:["Ostern_Japandi/Japandi_Hase_Knickohr.stl"]},
+  {id:"ei",k:"ostern",n:"Japandi-Ei",m:"56 × 55 × 70 mm",g:40,s:"ostern",t:["LED-Teelicht"],f:["Ostern_Japandi/Japandi_Ei.stl"]}
+];
+const BASIS = ["Jade-Weiß","Matt Weiß","Grau"];
+const KUGEL = [...BASIS, "Silk Blau","Schwarz","Rot","Graublau","Blau","Mistelgrün","Tannengrün"];
+const farben = m => m.k === "kugeln" ? KUGEL : BASIS;
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem("druckkatalog") || "{}") || {}; } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem("druckkatalog", JSON.stringify(state)); } catch (e) {} };
+const st = id => { const m = M.find(x => x.id === id), f = farben(m); const s = state[id] || (state[id] = {q:0, c:f[0]}); if (!f.includes(s.c)) s.c = f[0]; return s; };
+let filter = "alle";
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [a, v] of Object.entries(attrs)) {
+    if (a === "class") e.className = v; else if (a.startsWith("on")) e.addEventListener(a.slice(2), v); else e.setAttribute(a, v);
+  }
+  for (const k of kids) e.append(k);
+  return e;
+}
+
+function renderFilters() {
+  const box = document.getElementById("filters"); box.innerHTML = "";
+  [{id:"alle", name:"Alle"}, ...K].forEach(k => box.append(el("button", {class:"chip" + (filter === k.id ? " on" : ""), onclick:() => { filter = k.id; renderFilters(); renderKatalog(); }}, k.name)));
+}
+
+function card(m) {
+  const s = st(m.id);
+  const qty = el("span", {}, String(s.q));
+  const c = el("article", {class:"card" + (s.q ? " sel" : "")});
+  const sel = el("select", {"aria-label":"Farbe", onchange:e => { s.c = e.target.value; save(); update(); }});
+  farben(m).forEach(f => { const o = el("option", {value:f}, f); if (f === s.c) o.selected = true; sel.append(o); });
+  const set = q => { s.q = Math.max(0, Math.min(99, q)); qty.textContent = s.q; c.classList.toggle("sel", s.q > 0); save(); update(); };
+  const img = el("img", {src:"img/" + m.id + ".jpg", alt:m.n, loading:"lazy", onclick:() => { const d = document.getElementById("gross"); d.querySelector("img").src = "img/" + m.id + ".jpg"; d.showModal(); }});
+  const tags = el("div", {class:"tags"});
+  const sup = m.s === "kugel" ? el("span", {class:"tag warn"}, "Stützen innen") : el("span", {class:"tag good"}, "ohne Stützen");
+  tags.append(sup); m.t.filter(t => t !== "Stützen innen").forEach(t => tags.append(el("span", {class:"tag"}, t)));
+  c.append(img, el("div", {class:"body"},
+    el("div", {class:"name"}, m.n),
+    el("div", {class:"meta"}, m.m + " · ca.\u00a0" + m.g + "\u00a0g"),
+    tags,
+    el("div", {class:"row"},
+      el("div", {class:"qty"}, el("button", {"aria-label":"weniger", onclick:() => set(s.q - 1)}, "−"), qty, el("button", {"aria-label":"mehr", onclick:() => set(s.q + 1)}, "+")),
+      sel)));
+  return c;
+}
+
+function renderKatalog() {
+  const box = document.getElementById("katalog"); box.innerHTML = "";
+  K.filter(k => filter === "alle" || filter === k.id).forEach(k => {
+    const g = el("div", {class:"grid"});
+    M.filter(m => m.k === k.id).forEach(m => g.append(card(m)));
+    box.append(el("h2", {}, k.name), g);
+  });
+}
+
+function update() {
+  const sel = M.filter(m => st(m.id).q > 0);
+  const n = sel.reduce((a, m) => a + st(m.id).q, 0);
+  const teile = sel.reduce((a, m) => a + st(m.id).q * m.f.length, 0);
+  const gramm = sel.reduce((a, m) => a + st(m.id).q * m.g, 0);
+  const pl = (x, a, b) => x + " " + (x === 1 ? a : b);
+  document.getElementById("summe").innerHTML = n ? `<b>${pl(n, "Modell", "Modelle")}</b> · ${pl(teile, "Druckteil", "Druckteile")} · ca. <b>${gramm}\u00a0g</b>` : "Keine Modelle ausgewählt";
+  const titel = document.getElementById("titel").value.trim(), notiz = document.getElementById("notiz").value.trim();
+  const datum = new Date().toLocaleDateString("de-DE");
+  let t = "";
+  if (n) {
+    t += `DRUCKAUFTRAG – ${datum}${titel ? " – " + titel : ""}\n` + "=".repeat(36) + "\n";
+    if (notiz) t += `Notiz: ${notiz}\n`;
+    t += "\n";
+    sel.forEach((m, i) => {
+      const s = st(m.id);
+      t += `${i + 1}) ${s.q}× ${m.n} – ${s.c}\n`;
+      t += `   Größe: ${m.m} · ca. ${m.g} g pro Stück\n`;
+      t += `   Dateien: ${m.f.map(f => f.split("/").pop()).join(", ")}${m.f.length > 1 ? " (je 1×)" : ""}\n`;
+      t += `   Einstellungen: ${S[m.s]}\n\n`;
+    });
+    const proFarbe = {};
+    sel.forEach(m => { const s = st(m.id); proFarbe[s.c] = (proFarbe[s.c] || 0) + s.q * m.g; });
+    t += "-".repeat(36) + "\n";
+    t += `Summe: ${pl(n, "Modell", "Modelle")} · ${pl(teile, "Druckteil", "Druckteile")} · ca. ${gramm} g Filament\n`;
+    t += "Filament: " + Object.entries(proFarbe).map(([f, g]) => `${f} ca. ${g} g`).join(" · ") + "\n";
+    if (sel.some(m => m.t.includes("LED-Teelicht"))) t += `LED-Teelichter (Ø 38 mm): ${sel.filter(m => m.t.includes("LED-Teelicht")).reduce((a, m) => a + st(m.id).q, 0)} Stück\n`;
+    if (sel.some(m => m.k === "kugeln")) t += "Kugeln: Halbkugeln + Steckring mit Sekundenkleber verbinden\n";
+  }
+  document.getElementById("text").value = t;
+  document.getElementById("status").textContent = n ? "Bereit zum Kopieren." : "Noch nichts ausgewählt.";
+  document.getElementById("status").className = "hint";
+  try { localStorage.setItem("druckkatalog_felder", JSON.stringify({titel, notiz})); } catch (e) {}
+}
+
+document.getElementById("kopieren").addEventListener("click", async () => {
+  const ta = document.getElementById("text"); const s = document.getElementById("status");
+  if (!ta.value) { s.textContent = "Bitte zuerst mindestens ein Modell auswählen."; s.className = "hint"; return; }
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch (e) { ta.removeAttribute("readonly"); ta.select(); document.execCommand("copy"); ta.setAttribute("readonly", ""); }
+  s.textContent = "✓ Kopiert"; s.className = "ok";
+});
+document.getElementById("leeren").addEventListener("click", () => { state = {}; save(); renderKatalog(); update(); });
+document.getElementById("gross").addEventListener("click", e => e.currentTarget.close());
+["titel", "notiz"].forEach(id => document.getElementById(id).addEventListener("input", update));
+try { const f = JSON.parse(localStorage.getItem("druckkatalog_felder") || "{}"); document.getElementById("titel").value = f.titel || ""; document.getElementById("notiz").value = f.notiz || ""; } catch (e) {}
+
+renderFilters(); renderKatalog(); update();
+</script>
+</body>
+</html>
